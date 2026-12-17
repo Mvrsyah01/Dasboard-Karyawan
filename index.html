@@ -411,9 +411,9 @@
               <span class="text-sm font-medium text-slate-700">Kontrak</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-              <input type="checkbox" id="docBPJS Tenagakerja" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
-              <span class="text-sm font-medium text-slate-700">BPJS Tenagakerja</span>
-            </label>
+              <input type="checkbox" id="docBPJSTK" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">BPJSTK</span>
+            </label>            
           </div>
         </div>
 
@@ -441,10 +441,10 @@
     // =========================================================
     // 1. DATA AWAL (20 DATA CONTOH REALISTIS KARYAWAN INDONESIA)
     // =========================================================
-    const DOC_FIELDS = ['KTP', 'KK', 'NPWP', 'BPJS', 'Ijazah', 'Kontrak'];
+    const DOC_FIELDS = ['KTP', 'KK', 'NPWP', 'BPJS', 'Ijazah', 'Kontrak', 'BPJS Tenagakerja'];
 
     function getDummyData() {
-      return []
+      return [];
     }
 
     // State global aplikasi
@@ -735,8 +735,8 @@
         const doneCount = DOC_FIELDS.filter(f => isDocComplete(row[f])).length;
         const isAllComplete = doneCount === DOC_FIELDS.length;
         const docBadge = isAllComplete
-          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Lengkap (${doneCount}/6)</span>`
-          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Belum Lengkap (${doneCount}/6)</span>`;
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Lengkap (${doneCount}/${DOC_FIELDS.length})</span>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Belum Lengkap (${doneCount}/${DOC_FIELDS.length})</span>`;
 
         const expiring = isExpiringSoon(row);
         const kontrakText = row['Akhir Kontrak']
@@ -812,7 +812,8 @@
               NPWP: String(row.NPWP || 'Belum').trim(),
               BPJS: String(row.BPJS || 'Belum').trim(),
               Ijazah: String(row.Ijazah || 'Belum').trim(),
-              Kontrak: String(row.Kontrak || 'Belum').trim()
+              Kontrak: String(row.Kontrak || 'Belum').trim(),
+              BPJSTK: String(row.BPJSTK || 'Belum').trim()
             };
           });
 
@@ -845,7 +846,8 @@
           NPWP: 'Lengkap',
           BPJS: 'Lengkap',
           Ijazah: 'Lengkap',
-          Kontrak: 'Lengkap'
+          Kontrak: 'Lengkap',
+          BPJSTK: 'Lengkap'
         },
         {
           NIK: 'EMP-2026-002',
@@ -861,7 +863,8 @@
           NPWP: 'Belum',
           BPJS: 'Lengkap',
           Ijazah: 'Lengkap',
-          Kontrak: 'Belum'
+          Kontrak: 'Belum',
+          BPJSTK: 'Belum'
         }
       ];
 
@@ -930,7 +933,8 @@
         NPWP: document.getElementById('docNPWP').checked ? 'Lengkap' : 'Belum',
         BPJS: document.getElementById('docBPJS').checked ? 'Lengkap' : 'Belum',
         Ijazah: document.getElementById('docIjazah').checked ? 'Lengkap' : 'Belum',
-        Kontrak: document.getElementById('docKontrak').checked ? 'Lengkap' : 'Belum'
+        Kontrak: document.getElementById('docKontrak').checked ? 'Lengkap' : 'Belum',
+        BPJSTK: document.getElementById('docBPJSTK').checked ? 'Lengkap' : 'Belum',
       };
 
       if (idx >= 0) {
