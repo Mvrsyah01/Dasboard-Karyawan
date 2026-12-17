@@ -399,8 +399,8 @@
               <span class="text-sm font-medium text-slate-700">NPWP</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-              <input type="checkbox" id="docBPJS" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
-              <span class="text-sm font-medium text-slate-700">BPJS</span>
+              <input type="checkbox" id="docBPJS KESEHATAN" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">BPJS KESEHATAN</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
               <input type="checkbox" id="docIjazah" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
@@ -409,6 +409,10 @@
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
               <input type="checkbox" id="docKontrak" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
               <span class="text-sm font-medium text-slate-700">Kontrak</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docBPJS Tenagakerja" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">BPJS Tenagakerja</span>
             </label>
           </div>
         </div>
@@ -440,28 +444,7 @@
     const DOC_FIELDS = ['KTP', 'KK', 'NPWP', 'BPJS', 'Ijazah', 'Kontrak'];
 
     function getDummyData() {
-      return [
-        { NIK: 'EMP-2024-001', Nama: 'Aditya Pratama', Cabang: 'Jakarta', Divisi: 'IT & Digital', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2022-03-10', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-002', Nama: 'Siti Rahmawati', Cabang: 'Jakarta', Divisi: 'HR & GA', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2021-07-01', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-003', Nama: 'Budi Santoso', Cabang: 'Cikarang', Divisi: 'Produksi', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-01-15', 'Akhir Kontrak': '2027-01-15', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Belum', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-004', Nama: 'Dewi Lestari', Cabang: 'Bandung', Divisi: 'Keuangan', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2020-11-20', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-005', Nama: 'Rizky Hidayat', Cabang: 'Surabaya', Divisi: 'Sales & Marketing', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-02-01', 'Akhir Kontrak': '2027-01-31', KTP: 'Lengkap', KK: 'Belum', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-006', Nama: 'Nadia Putri', Cabang: 'Jakarta', Divisi: 'Sales & Marketing', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Resign', 'Tanggal Masuk': '2023-05-12', 'Akhir Kontrak': '2026-05-12', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Belum' },
-        { NIK: 'EMP-2024-007', Nama: 'Hendra Wijaya', Cabang: 'Karawang', Divisi: 'Produksi', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2024-12-20', 'Akhir Kontrak': '2026-12-30', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-008', Nama: 'Fitri Handayani', Cabang: 'Semarang', Divisi: 'Operasional', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2021-09-05', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-009', Nama: 'Agus Setiawan', Cabang: 'Cikarang', Divisi: 'Logistik', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2026-01-10', 'Akhir Kontrak': '2027-01-10', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Belum', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-010', Nama: 'Rina Marlina', Cabang: 'Makassar', Divisi: 'Operasional', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2024-06-15', 'Akhir Kontrak': '2027-06-15', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Belum', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-011', Nama: 'Fajar Nugroho', Cabang: 'Bandung', Divisi: 'IT & Digital', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2023-02-01', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-012', Nama: 'Ayu Kusuma', Cabang: 'Surabaya', Divisi: 'HR & GA', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-07-01', 'Akhir Kontrak': '2027-07-01', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Belum' },
-        { NIK: 'EMP-2024-013', Nama: 'Dimas Saputra', Cabang: 'Karawang', Divisi: 'Logistik', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Resign', 'Tanggal Masuk': '2025-01-05', 'Akhir Kontrak': '2026-07-05', KTP: 'Lengkap', KK: 'Belum', NPWP: 'Belum', BPJS: 'Belum', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-014', Nama: 'Intan Permata', Cabang: 'Jakarta', Divisi: 'Keuangan', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2019-10-14', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-015', Nama: 'Wahyu Ramadhan', Cabang: 'Semarang', Divisi: 'Sales & Marketing', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-03-01', 'Akhir Kontrak': '2027-02-10', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-016', Nama: 'Lestari Wulan', Cabang: 'Makassar', Divisi: 'Keuangan', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-08-18', 'Akhir Kontrak': '2027-08-18', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-017', Nama: 'Eko Prasetyo', Cabang: 'Cikarang', Divisi: 'Produksi', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2020-04-01', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-018', Nama: 'Melati Sari', Cabang: 'Bandung', Divisi: 'Operasional', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2026-06-01', 'Akhir Kontrak': '2027-01-25', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Belum', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-019', Nama: 'Taufik Ismail', Cabang: 'Surabaya', Divisi: 'Logistik', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Resign', 'Tanggal Masuk': '2024-01-10', 'Akhir Kontrak': '2026-01-10', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
-        { NIK: 'EMP-2024-020', Nama: 'Putri Anggraini', Cabang: 'Jakarta', Divisi: 'HR & GA', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2026-08-01', 'Akhir Kontrak': '2027-01-28', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Belum', Ijazah: 'Lengkap', Kontrak: 'Lengkap' }
-      ];
+      return []
     }
 
     // State global aplikasi
