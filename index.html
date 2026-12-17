@@ -901,7 +901,7 @@
         title.textContent = 'Tambah Data Karyawan Baru';
         document.getElementById('employeeForm').reset();
         DOC_FIELDS.forEach(f => {
-          document.getElementById('doc' + f).checked = false;
+          document.getElementById('doc' + f).checked = false; // gagal saat f === 'BPJS'
         });
       }
 
