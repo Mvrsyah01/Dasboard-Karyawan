@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Statistik Data Karyawan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS (xlsx) CDN untuk membaca & membuat file Excel/CSV -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Chart.js CDN untuk visualisasi grafik interaktif -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Kustomisasi scrollbar agar lebih halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Header Utama -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Dashboard Statistik Data Karyawan</h1>
+            <p class="text-xs text-slate-400">Monitoring real-time • Kelengkapan dokumen & dinamika SDM (Client-side)</p>
+          </div>
+        </div>
+
+        <!-- Tombol Aksi Dokumen -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Input file tersembunyi untuk Upload Excel/CSV -->
+          <input type="file" id="fileUploadInput" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button onclick="document.getElementById('fileUploadInput').click()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            Upload Excel / CSV
+          </button>
+
+          <button onclick="downloadTemplateExcel()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            Unduh Template Excel
+          </button>
+
+          <button onclick="openEmployeeModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tambah Data
+          </button>
+
+          <button onclick="resetToDummyData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-rose-900/60 border border-slate-700 hover:border-rose-700 text-slate-300 hover:text-rose-200 text-xs sm:text-sm font-medium transition cursor-pointer" title="Kembalikan 20 data contoh awal">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span class="hidden sm:inline">Reset Data Contoh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Panel Filter Interaktif -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Pencarian NIK / Nama -->
+        <div>
+          <label for="searchInput" class="block text-xs font-semibold text-slate-600 mb-1">Cari NIK atau Nama</label>
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="Ketik NIK atau nama..." class="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- Filter Cabang -->
+        <div>
+          <label for="filterCabang" class="block text-xs font-semibold text-slate-600 mb-1">Filter Cabang</label>
+          <select id="filterCabang" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Semua Cabang</option>
+          </select>
+        </div>
+
+        <!-- Filter Divisi -->
+        <div>
+          <label for="filterDivisi" class="block text-xs font-semibold text-slate-600 mb-1">Filter Divisi</label>
+          <select id="filterDivisi" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Semua Divisi</option>
+          </select>
+        </div>
+
+        <!-- Filter Status Karyawan -->
+        <div>
+          <label for="filterStatus" class="block text-xs font-semibold text-slate-600 mb-1">Status Karyawan</label>
+          <select id="filterStatus" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Semua Status</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Resign">Resign</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kartu KPI (Scorecard) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- KPI 1: Total Karyawan -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Karyawan</p>
+            <h2 id="kpiTotal" class="text-3xl font-extrabold text-slate-900 mt-1">0</h2>
+          </div>
+          <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3 flex items-center gap-2 text-xs text-slate-600">
+          <span id="kpiAktifBadge" class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold bg-emerald-100 text-emerald-700">0 Aktif</span>
+          <span id="kpiNonAktifBadge" class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold bg-rose-100 text-rose-700">0 Resign</span>
+        </div>
+      </div>
+
+      <!-- KPI 2: Persentase Kelengkapan Dokumen -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kelengkapan Dokumen</p>
+            <h2 id="kpiDocPercent" class="text-3xl font-extrabold text-emerald-600 mt-1">0%</h2>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 text-emerald-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+            <div id="kpiDocBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+          <p id="kpiDocDetail" class="text-xs text-slate-500 mt-1.5">0 dari 0 dokumen terpenuhi</p>
+        </div>
+      </div>
+
+      <!-- KPI 3: Kontrak Akan Habis (<= 60 Hari) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Kontrak Akan Habis</p>
+            <h2 id="kpiExpiring" class="text-3xl font-extrabold text-amber-600 mt-1">0</h2>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-slate-500">Karyawan aktif dengan sisa kontrak <span class="font-semibold text-amber-700">&le; 60 hari</span></p>
+      </div>
+
+      <!-- KPI 4: Total Resign & Estimasi Turnover -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Resign & Turnover</p>
+            <h2 id="kpiTurnover" class="text-3xl font-extrabold text-rose-600 mt-1">0%</h2>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-50 text-rose-600">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941" />
+            </svg>
+          </div>
+        </div>
+        <p id="kpiResignDetail" class="mt-3 text-xs text-slate-500">0 karyawan berstatus resign dari total data</p>
+      </div>
+    </section>
+
+    <!-- Visualisasi Grafik Interaktif -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Grafik 1: Distribusi Karyawan per Cabang -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900">Distribusi Karyawan per Cabang</h3>
+          <p class="text-xs text-slate-500">Jumlah karyawan berdasarkan lokasi cabang</p>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chartCabang"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 2: Komposisi Status Kerja -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900">Komposisi Status Kerja</h3>
+          <p class="text-xs text-slate-500">Perbandingan PKWT, PKWTT, dan Outsourcing/Magang</p>
+        </div>
+        <div class="relative h-64 w-full flex items-center justify-center">
+          <canvas id="chartStatusKerja"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 3: Distribusi per Divisi/Departemen -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900">Distribusi per Divisi / Departemen</h3>
+          <p class="text-xs text-slate-500">Sebaran tenaga kerja di setiap departemen</p>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chartDivisi"></canvas>
+        </div>
+      </div>
+
+      <!-- Grafik 4: Persentase Kelengkapan per Jenis Dokumen -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="mb-4">
+          <h3 class="text-base font-bold text-slate-900">Persentase Kelengkapan per Dokumen</h3>
+          <p class="text-xs text-slate-500">KTP, KK, NPWP, BPJS, Ijazah, dan Kontrak</p>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="chartDokumen"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabel Data Karyawan -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Daftar Data Karyawan</h3>
+          <p id="tableCountInfo" class="text-xs text-slate-500">Menampilkan 0 data</p>
+        </div>
+        <span class="text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
+          Tip: Klik <strong>Edit</strong> untuk memperbarui dokumen & lihat grafik berubah otomatis
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              <th class="px-4 py-3.5 whitespace-nowrap">NIK / Nama</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Cabang & Divisi</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status Kerja</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Status</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Akhir Kontrak</th>
+              <th class="px-4 py-3.5 whitespace-nowrap">Kelengkapan Dokumen</th>
+              <th class="px-4 py-3.5 text-right whitespace-nowrap">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="employeeTableBody" class="divide-y divide-slate-100 text-sm">
+            <!-- Baris tabel di-render oleh JavaScript -->
+          </tbody>
+        </table>
+      </div>
+      <!-- State Kosong -->
+      <div id="emptyState" class="hidden py-12 text-center">
+        <p class="text-slate-500 text-sm font-medium">Tidak ada data karyawan yang sesuai dengan filter atau pencarian.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>Dashboard Statistik Data Karyawan • Pemrosesan data 100% lokal di browser Anda (aman & privat).</p>
+      <p>Didukung oleh SheetJS (xlsx) & Chart.js</p>
+    </div>
+  </footer>
+
+  <!-- Modal Tambah / Edit Data Karyawan -->
+  <div id="employeeModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-200">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Tambah Data Karyawan</h3>
+        <button onclick="closeEmployeeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="employeeForm" class="p-6 space-y-5">
+        <input type="hidden" id="editIndex" value="-1" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="formNik" class="block text-xs font-semibold text-slate-700 mb-1">NIK *</label>
+            <input type="text" id="formNik" required placeholder="Contoh: EMP-2026-021" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="formNama" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+            <input type="text" id="formNama" required placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label for="formCabang" class="block text-xs font-semibold text-slate-700 mb-1">Cabang *</label>
+            <input type="text" id="formCabang" required list="listCabang" placeholder="Contoh: Jakarta" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            <datalist id="listCabang">
+              <option value="Jakarta"></option>
+              <option value="Bandung"></option>
+              <option value="Surabaya"></option>
+              <option value="Semarang"></option>
+              <option value="Makassar"></option>
+              <option value="Cikarang"></option>
+              <option value="Karawang"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="formDivisi" class="block text-xs font-semibold text-slate-700 mb-1">Divisi / Departemen *</label>
+            <input type="text" id="formDivisi" required list="listDivisi" placeholder="Contoh: Operasional" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            <datalist id="listDivisi">
+              <option value="Operasional"></option>
+              <option value="HR & GA"></option>
+              <option value="Keuangan"></option>
+              <option value="IT & Digital"></option>
+              <option value="Sales & Marketing"></option>
+              <option value="Produksi"></option>
+              <option value="Logistik"></option>
+            </datalist>
+          </div>
+
+          <div>
+            <label for="formStatusKerja" class="block text-xs font-semibold text-slate-700 mb-1">Status Kerja *</label>
+            <select id="formStatusKerja" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="PKWT">PKWT</option>
+              <option value="PKWTT">PKWTT</option>
+              <option value="Outsourcing/Magang">Outsourcing/Magang</option>
+            </select>
+          </div>
+          <div>
+            <label for="formStatusKaryawan" class="block text-xs font-semibold text-slate-700 mb-1">Status Karyawan *</label>
+            <select id="formStatusKaryawan" required class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+              <option value="Aktif">Aktif</option>
+              <option value="Resign">Resign</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="formTglMasuk" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Masuk</label>
+            <input type="date" id="formTglMasuk" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="formAkhirKontrak" class="block text-xs font-semibold text-slate-700 mb-1">Akhir Kontrak (Kosongkan jika Tetap/PKWTT)</label>
+            <input type="date" id="formAkhirKontrak" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Checklist Dokumen -->
+        <div class="pt-3 border-t border-slate-200">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">Checklist Kelengkapan Dokumen</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docKTP" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">KTP</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docKK" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">KK</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docNPWP" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">NPWP</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docBPJS" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">BPJS</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docIjazah" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">Ijazah</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
+              <input type="checkbox" id="docKontrak" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <span class="text-sm font-medium text-slate-700">Kontrak</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeEmployeeModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus (Pengganti confirm() bawaan browser) -->
+  <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Hapus Data Karyawan?</h3>
+      <p id="deleteModalText" class="text-sm text-slate-600 mt-2">Data yang dihapus akan langsung memperbarui statistik dan grafik.</p>
+      <div class="mt-6 flex items-center justify-end gap-2">
+        <button onclick="closeDeleteModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium transition cursor-pointer">Batal</button>
+        <button id="confirmDeleteBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold shadow-sm transition cursor-pointer">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DATA AWAL (20 DATA CONTOH REALISTIS KARYAWAN INDONESIA)
+    // =========================================================
+    const DOC_FIELDS = ['KTP', 'KK', 'NPWP', 'BPJS', 'Ijazah', 'Kontrak'];
+
+    function getDummyData() {
+      return [
+        { NIK: 'EMP-2024-001', Nama: 'Aditya Pratama', Cabang: 'Jakarta', Divisi: 'IT & Digital', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2022-03-10', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-002', Nama: 'Siti Rahmawati', Cabang: 'Jakarta', Divisi: 'HR & GA', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2021-07-01', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-003', Nama: 'Budi Santoso', Cabang: 'Cikarang', Divisi: 'Produksi', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-01-15', 'Akhir Kontrak': '2027-01-15', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Belum', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-004', Nama: 'Dewi Lestari', Cabang: 'Bandung', Divisi: 'Keuangan', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2020-11-20', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-005', Nama: 'Rizky Hidayat', Cabang: 'Surabaya', Divisi: 'Sales & Marketing', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-02-01', 'Akhir Kontrak': '2027-01-31', KTP: 'Lengkap', KK: 'Belum', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-006', Nama: 'Nadia Putri', Cabang: 'Jakarta', Divisi: 'Sales & Marketing', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Resign', 'Tanggal Masuk': '2023-05-12', 'Akhir Kontrak': '2026-05-12', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Belum' },
+        { NIK: 'EMP-2024-007', Nama: 'Hendra Wijaya', Cabang: 'Karawang', Divisi: 'Produksi', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2024-12-20', 'Akhir Kontrak': '2026-12-30', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-008', Nama: 'Fitri Handayani', Cabang: 'Semarang', Divisi: 'Operasional', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2021-09-05', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-009', Nama: 'Agus Setiawan', Cabang: 'Cikarang', Divisi: 'Logistik', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2026-01-10', 'Akhir Kontrak': '2027-01-10', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Belum', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-010', Nama: 'Rina Marlina', Cabang: 'Makassar', Divisi: 'Operasional', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2024-06-15', 'Akhir Kontrak': '2027-06-15', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Belum', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-011', Nama: 'Fajar Nugroho', Cabang: 'Bandung', Divisi: 'IT & Digital', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2023-02-01', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-012', Nama: 'Ayu Kusuma', Cabang: 'Surabaya', Divisi: 'HR & GA', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-07-01', 'Akhir Kontrak': '2027-07-01', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Belum' },
+        { NIK: 'EMP-2024-013', Nama: 'Dimas Saputra', Cabang: 'Karawang', Divisi: 'Logistik', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Resign', 'Tanggal Masuk': '2025-01-05', 'Akhir Kontrak': '2026-07-05', KTP: 'Lengkap', KK: 'Belum', NPWP: 'Belum', BPJS: 'Belum', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-014', Nama: 'Intan Permata', Cabang: 'Jakarta', Divisi: 'Keuangan', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2019-10-14', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-015', Nama: 'Wahyu Ramadhan', Cabang: 'Semarang', Divisi: 'Sales & Marketing', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-03-01', 'Akhir Kontrak': '2027-02-10', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-016', Nama: 'Lestari Wulan', Cabang: 'Makassar', Divisi: 'Keuangan', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2025-08-18', 'Akhir Kontrak': '2027-08-18', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-017', Nama: 'Eko Prasetyo', Cabang: 'Cikarang', Divisi: 'Produksi', 'Status Kerja': 'PKWTT', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2020-04-01', 'Akhir Kontrak': '', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-018', Nama: 'Melati Sari', Cabang: 'Bandung', Divisi: 'Operasional', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2026-06-01', 'Akhir Kontrak': '2027-01-25', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Lengkap', Ijazah: 'Belum', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-019', Nama: 'Taufik Ismail', Cabang: 'Surabaya', Divisi: 'Logistik', 'Status Kerja': 'PKWT', 'Status Karyawan': 'Resign', 'Tanggal Masuk': '2024-01-10', 'Akhir Kontrak': '2026-01-10', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Lengkap', BPJS: 'Lengkap', Ijazah: 'Lengkap', Kontrak: 'Lengkap' },
+        { NIK: 'EMP-2024-020', Nama: 'Putri Anggraini', Cabang: 'Jakarta', Divisi: 'HR & GA', 'Status Kerja': 'Outsourcing/Magang', 'Status Karyawan': 'Aktif', 'Tanggal Masuk': '2026-08-01', 'Akhir Kontrak': '2027-01-28', KTP: 'Lengkap', KK: 'Lengkap', NPWP: 'Belum', BPJS: 'Belum', Ijazah: 'Lengkap', Kontrak: 'Lengkap' }
+      ];
+    }
+
+    // State global aplikasi
+    let employees = getDummyData();
+    let deleteTargetIndex = -1;
+
+    // Instance Chart.js
+    let charts = {
+      cabang: null,
+      statusKerja: null,
+      divisi: null,
+      dokumen: null
+    };
+
+    // =========================================================
+    // 2. FUNGSI UTILITAS & NOTIFIKASI TOAST
+    // =========================================================
+    function isDocComplete(val) {
+      if (!val) return false;
+      const v = String(val).trim().toLowerCase();
+      return ['ada', 'lengkap', 'ya', 'yes', 'true', '1', 'ok', 'sudah'].includes(v);
+    }
+
+    function isExpiringSoon(row) {
+      if (String(row['Status Karyawan']).toLowerCase() !== 'aktif') return false;
+      const rawDate = row['Akhir Kontrak'];
+      if (!rawDate) return false;
+      const endDate = new Date(rawDate);
+      if (isNaN(endDate.getTime())) return false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const diffDays = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+      return diffDays >= 0 && diffDays <= 60;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-slate-800 text-white border-slate-900'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transition-all duration-300 translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // =========================================================
+    // 3. FILTER & SINKRONISASI DROPDOWN
+    // =========================================================
+    function populateFilterOptions() {
+      const cabangSelect = document.getElementById('filterCabang');
+      const divisiSelect = document.getElementById('filterDivisi');
+
+      const currentCabang = cabangSelect.value;
+      const currentDivisi = divisiSelect.value;
+
+      const uniqueCabang = [...new Set(employees.map(e => e.Cabang).filter(Boolean))].sort();
+      const uniqueDivisi = [...new Set(employees.map(e => e.Divisi).filter(Boolean))].sort();
+
+      cabangSelect.innerHTML = '<option value="">Semua Cabang</option>' +
+        uniqueCabang.map(c => `<option value="${c}">${c}</option>`).join('');
+      divisiSelect.innerHTML = '<option value="">Semua Divisi</option>' +
+        uniqueDivisi.map(d => `<option value="${d}">${d}</option>`).join('');
+
+      if (uniqueCabang.includes(currentCabang)) cabangSelect.value = currentCabang;
+      if (uniqueDivisi.includes(currentDivisi)) divisiSelect.value = currentDivisi;
+    }
+
+    function getFilteredEmployees() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const fCabang = document.getElementById('filterCabang').value;
+      const fDivisi = document.getElementById('filterDivisi').value;
+      const fStatus = document.getElementById('filterStatus').value;
+
+      return employees
+        .map((item, idx) => ({ ...item, _origIndex: idx }))
+        .filter(item => {
+          const matchQuery = !query ||
+            String(item.NIK || '').toLowerCase().includes(query) ||
+            String(item.Nama || '').toLowerCase().includes(query);
+          const matchCabang = !fCabang || item.Cabang === fCabang;
+          const matchDivisi = !fDivisi || item.Divisi === fDivisi;
+          const matchStatus = !fStatus || String(item['Status Karyawan']).toLowerCase() === fStatus.toLowerCase();
+          return matchQuery && matchCabang && matchDivisi && matchStatus;
+        });
+    }
+
+    // =========================================================
+    // 4. UPDATE KPI, GRAFIK, DAN TABEL
+    // =========================================================
+    function renderDashboard() {
+      const data = getFilteredEmployees();
+
+      // --- Hitung KPI ---
+      const total = data.length;
+      const aktif = data.filter(d => String(d['Status Karyawan']).toLowerCase() === 'aktif').length;
+      const resign = data.filter(d => String(d['Status Karyawan']).toLowerCase() === 'resign').length;
+
+      let totalDocSlots = total * DOC_FIELDS.length;
+      let totalDocDone = 0;
+      data.forEach(row => {
+        DOC_FIELDS.forEach(field => {
+          if (isDocComplete(row[field])) totalDocDone++;
+        });
+      });
+      const docPercent = totalDocSlots > 0 ? Math.round((totalDocDone / totalDocSlots) * 100) : 0;
+      const expiringCount = data.filter(isExpiringSoon).length;
+      const turnoverPercent = total > 0 ? ((resign / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiAktifBadge').textContent = `${aktif} Aktif`;
+      document.getElementById('kpiNonAktifBadge').textContent = `${resign} Resign`;
+      document.getElementById('kpiDocPercent').textContent = `${docPercent}%`;
+      document.getElementById('kpiDocBar').style.width = `${docPercent}%`;
+      document.getElementById('kpiDocDetail').textContent = `${totalDocDone} dari ${totalDocSlots} dokumen terpenuhi`;
+      document.getElementById('kpiExpiring').textContent = expiringCount;
+      document.getElementById('kpiTurnover').textContent = `${turnoverPercent}%`;
+      document.getElementById('kpiResignDetail').textContent = `${resign} karyawan berstatus resign dari ${total} data`;
+
+      // --- Render Grafik & Tabel ---
+      renderCharts(data);
+      renderTable(data);
+    }
+
+    function renderCharts(data) {
+      // 1. Data Cabang
+      const cabangMap = {};
+      data.forEach(r => {
+        const key = r.Cabang || 'Tidak Diketahui';
+        cabangMap[key] = (cabangMap[key] || 0) + 1;
+      });
+      const cabangLabels = Object.keys(cabangMap);
+      const cabangValues = Object.values(cabangMap);
+
+      if (charts.cabang) charts.cabang.destroy();
+      charts.cabang = new Chart(document.getElementById('chartCabang'), {
+        type: 'bar',
+        data: {
+          labels: cabangLabels,
+          datasets: [{
+            label: 'Jumlah Karyawan',
+            data: cabangValues,
+            backgroundColor: '#2563eb',
+            borderRadius: 6,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, ticks: { precision: 0 } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // 2. Data Status Kerja (Donat)
+      const statusMap = { 'PKWT': 0, 'PKWTT': 0, 'Outsourcing/Magang': 0 };
+      data.forEach(r => {
+        const s = r['Status Kerja'] || 'PKWT';
+        if (s.toLowerCase().includes('pkwtt') || s.toLowerCase().includes('tetap')) {
+          statusMap['PKWTT']++;
+        } else if (s.toLowerCase().includes('out') || s.toLowerCase().includes('magang')) {
+          statusMap['Outsourcing/Magang']++;
+        } else {
+          statusMap['PKWT']++;
+        }
+      });
+
+      if (charts.statusKerja) charts.statusKerja.destroy();
+      charts.statusKerja = new Chart(document.getElementById('chartStatusKerja'), {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(statusMap),
+          datasets: [{
+            data: Object.values(statusMap),
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }
+          }
+        }
+      });
+
+      // 3. Data Divisi (Horizontal Bar)
+      const divisiMap = {};
+      data.forEach(r => {
+        const key = r.Divisi || 'Lainnya';
+        divisiMap[key] = (divisiMap[key] || 0) + 1;
+      });
+      const divisiEntries = Object.entries(divisiMap).sort((a, b) => b[1] - a[1]);
+
+      if (charts.divisi) charts.divisi.destroy();
+      charts.divisi = new Chart(document.getElementById('chartDivisi'), {
+        type: 'bar',
+        data: {
+          labels: divisiEntries.map(e => e[0]),
+          datasets: [{
+            label: 'Karyawan',
+            data: divisiEntries.map(e => e[1]),
+            backgroundColor: '#0f172a',
+            borderRadius: 6,
+            maxBarThickness: 28
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { beginAtZero: true, ticks: { precision: 0 } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+
+      // 4. Persentase Kelengkapan Dokumen
+      const docPercents = DOC_FIELDS.map(field => {
+        if (data.length === 0) return 0;
+        const done = data.filter(r => isDocComplete(r[field])).length;
+        return Math.round((done / data.length) * 100);
+      });
+
+      if (charts.dokumen) charts.dokumen.destroy();
+      charts.dokumen = new Chart(document.getElementById('chartDokumen'), {
+        type: 'bar',
+        data: {
+          labels: DOC_FIELDS,
+          datasets: [{
+            label: 'Kelengkapan (%)',
+            data: docPercents,
+            backgroundColor: docPercents.map(v => v >= 90 ? '#10b981' : v >= 70 ? '#3b82f6' : '#f59e0b'),
+            borderRadius: 6,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: { label: ctx => `${ctx.parsed.y}% Lengkap` }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('employeeTableBody');
+      const emptyState = document.getElementById('emptyState');
+      document.getElementById('tableCountInfo').textContent = `Menampilkan ${data.length} dari ${employees.length} total data`;
+
+      if (data.length === 0) {
+        tbody.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      tbody.innerHTML = data.map(row => {
+        const isActive = String(row['Status Karyawan']).toLowerCase() === 'aktif';
+        const statusBadge = isActive
+          ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">Aktif</span>'
+          : '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Resign</span>';
+
+        const doneCount = DOC_FIELDS.filter(f => isDocComplete(row[f])).length;
+        const isAllComplete = doneCount === DOC_FIELDS.length;
+        const docBadge = isAllComplete
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">Lengkap (${doneCount}/6)</span>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">Belum Lengkap (${doneCount}/6)</span>`;
+
+        const expiring = isExpiringSoon(row);
+        const kontrakText = row['Akhir Kontrak']
+          ? `<span class="${expiring ? 'text-amber-700 font-semibold' : 'text-slate-600'}">${row['Akhir Kontrak']}${expiring ? ' ⚠️' : ''}</span>`
+          : '<span class="text-slate-400">-</span>';
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-900">${row.Nama || '-'}</div>
+              <div class="text-xs text-slate-500 font-mono">${row.NIK || '-'}</div>
+            </td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-800">${row.Cabang || '-'}</div>
+              <div class="text-xs text-slate-500">${row.Divisi || '-'}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="text-xs font-medium text-slate-700 bg-slate-100 px-2 py-1 rounded-md">${row['Status Kerja'] || '-'}</span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs">${kontrakText}</td>
+            <td class="px-4 py-3 whitespace-nowrap">${docBadge}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-right space-x-1">
+              <button onclick="openEmployeeModal(${row._origIndex})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-700 text-xs font-semibold transition cursor-pointer">Edit</button>
+              <button onclick="openDeleteModal(${row._origIndex})" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-semibold transition cursor-pointer">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // 5. UPLOAD EXCEL/CSV & UNDUH TEMPLATE (SHEETJS)
+    // =========================================================
+    document.getElementById('fileUploadInput').addEventListener('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+
+          if (jsonRows.length === 0) {
+            showToast('File kosong atau format kolom tidak sesuai.', 'error');
+            return;
+          }
+
+          // Normalisasi nama kolom & format tanggal
+          employees = jsonRows.map(row => {
+            const formatDate = (val) => {
+              if (!val) return '';
+              if (val instanceof Date) {
+                return val.toISOString().split('T')[0];
+              }
+              return String(val).trim();
+            };
+            return {
+              NIK: String(row.NIK || row.nik || '').trim(),
+              Nama: String(row.Nama || row.nama || '').trim(),
+              Cabang: String(row.Cabang || row.cabang || 'Jakarta').trim(),
+              Divisi: String(row.Divisi || row.divisi || 'Operasional').trim(),
+              'Status Kerja': String(row['Status Kerja'] || row['Status kerja'] || 'PKWT').trim(),
+              'Status Karyawan': String(row['Status Karyawan'] || row['Status'] || 'Aktif').trim(),
+              'Tanggal Masuk': formatDate(row['Tanggal Masuk']),
+              'Akhir Kontrak': formatDate(row['Akhir Kontrak']),
+              KTP: String(row.KTP || 'Belum').trim(),
+              KK: String(row.KK || 'Belum').trim(),
+              NPWP: String(row.NPWP || 'Belum').trim(),
+              BPJS: String(row.BPJS || 'Belum').trim(),
+              Ijazah: String(row.Ijazah || 'Belum').trim(),
+              Kontrak: String(row.Kontrak || 'Belum').trim()
+            };
+          });
+
+          populateFilterOptions();
+          renderDashboard();
+          showToast(`Berhasil mengunggah ${employees.length} data dari "${file.name}"!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal membaca file. Pastikan format .xlsx, .xls, atau .csv valid.', 'error');
+        } finally {
+          e.target.value = ''; // Reset input agar bisa upload ulang file yang sama
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    function downloadTemplateExcel() {
+      const templateRows = [
+        {
+          NIK: 'EMP-2026-001',
+          Nama: 'Contoh Karyawan 1',
+          Cabang: 'Jakarta',
+          Divisi: 'IT & Digital',
+          'Status Kerja': 'PKWT',
+          'Status Karyawan': 'Aktif',
+          'Tanggal Masuk': '2026-01-10',
+          'Akhir Kontrak': '2027-01-10',
+          KTP: 'Lengkap',
+          KK: 'Lengkap',
+          NPWP: 'Lengkap',
+          BPJS: 'Lengkap',
+          Ijazah: 'Lengkap',
+          Kontrak: 'Lengkap'
+        },
+        {
+          NIK: 'EMP-2026-002',
+          Nama: 'Contoh Karyawan 2',
+          Cabang: 'Bandung',
+          Divisi: 'HR & GA',
+          'Status Kerja': 'PKWTT',
+          'Status Karyawan': 'Aktif',
+          'Tanggal Masuk': '2023-05-01',
+          'Akhir Kontrak': '',
+          KTP: 'Lengkap',
+          KK: 'Lengkap',
+          NPWP: 'Belum',
+          BPJS: 'Lengkap',
+          Ijazah: 'Lengkap',
+          Kontrak: 'Belum'
+        }
+      ];
+
+      const ws = XLSX.utils.json_to_sheet(templateRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data_Karyawan');
+      XLSX.writeFile(wb, 'Template_Data_Karyawan.xlsx');
+      showToast('Template Excel berhasil diunduh!', 'info');
+    }
+
+    // =========================================================
+    // 6. MODAL TAMBAH / EDIT & HAPUS DATA
+    // =========================================================
+    function openEmployeeModal(index = -1) {
+      const modal = document.getElementById('employeeModal');
+      const title = document.getElementById('modalTitle');
+      document.getElementById('editIndex').value = index;
+
+      if (index >= 0) {
+        const emp = employees[index];
+        title.textContent = `Edit Data: ${emp.Nama}`;
+        document.getElementById('formNik').value = emp.NIK || '';
+        document.getElementById('formNama').value = emp.Nama || '';
+        document.getElementById('formCabang').value = emp.Cabang || '';
+        document.getElementById('formDivisi').value = emp.Divisi || '';
+        document.getElementById('formStatusKerja').value = emp['Status Kerja'] || 'PKWT';
+        document.getElementById('formStatusKaryawan').value = emp['Status Karyawan'] || 'Aktif';
+        document.getElementById('formTglMasuk').value = emp['Tanggal Masuk'] || '';
+        document.getElementById('formAkhirKontrak').value = emp['Akhir Kontrak'] || '';
+        DOC_FIELDS.forEach(f => {
+          document.getElementById('doc' + f).checked = isDocComplete(emp[f]);
+        });
+      } else {
+        title.textContent = 'Tambah Data Karyawan Baru';
+        document.getElementById('employeeForm').reset();
+        DOC_FIELDS.forEach(f => {
+          document.getElementById('doc' + f).checked = false;
+        });
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEmployeeModal() {
+      const modal = document.getElementById('employeeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('employeeForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById('editIndex').value, 10);
+
+      const record = {
+        NIK: document.getElementById('formNik').value.trim(),
+        Nama: document.getElementById('formNama').value.trim(),
+        Cabang: document.getElementById('formCabang').value.trim(),
+        Divisi: document.getElementById('formDivisi').value.trim(),
+        'Status Kerja': document.getElementById('formStatusKerja').value,
+        'Status Karyawan': document.getElementById('formStatusKaryawan').value,
+        'Tanggal Masuk': document.getElementById('formTglMasuk').value,
+        'Akhir Kontrak': document.getElementById('formAkhirKontrak').value,
+        KTP: document.getElementById('docKTP').checked ? 'Lengkap' : 'Belum',
+        KK: document.getElementById('docKK').checked ? 'Lengkap' : 'Belum',
+        NPWP: document.getElementById('docNPWP').checked ? 'Lengkap' : 'Belum',
+        BPJS: document.getElementById('docBPJS').checked ? 'Lengkap' : 'Belum',
+        Ijazah: document.getElementById('docIjazah').checked ? 'Lengkap' : 'Belum',
+        Kontrak: document.getElementById('docKontrak').checked ? 'Lengkap' : 'Belum'
+      };
+
+      if (idx >= 0) {
+        employees[idx] = record;
+        showToast(`Data "${record.Nama}" berhasil diperbarui!`, 'success');
+      } else {
+        employees.unshift(record);
+        showToast(`Karyawan "${record.Nama}" berhasil ditambahkan!`, 'success');
+      }
+
+      closeEmployeeModal();
+      populateFilterOptions();
+      renderDashboard();
+    });
+
+    function openDeleteModal(index) {
+      deleteTargetIndex = index;
+      const emp = employees[index];
+      document.getElementById('deleteModalText').textContent = `Apakah Anda yakin ingin menghapus data "${emp.Nama}" (${emp.NIK})? Perubahan akan langsung terlihat di grafik.`;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      deleteTargetIndex = -1;
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+      if (deleteTargetIndex >= 0) {
+        const removed = employees.splice(deleteTargetIndex, 1)[0];
+        populateFilterOptions();
+        renderDashboard();
+        showToast(`Data "${removed.Nama}" telah dihapus.`, 'info');
+      }
+      closeDeleteModal();
+    });
+
+    function resetToDummyData() {
+      employees = getDummyData();
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterCabang').value = '';
+      document.getElementById('filterDivisi').value = '';
+      document.getElementById('filterStatus').value = '';
+      populateFilterOptions();
+      renderDashboard();
+      showToast('20 data contoh berhasil dikembalikan!', 'info');
+    }
+
+    // Event listener filter & pencarian
+    document.getElementById('searchInput').addEventListener('input', renderDashboard);
+    document.getElementById('filterCabang').addEventListener('change', renderDashboard);
+    document.getElementById('filterDivisi').addEventListener('change', renderDashboard);
+    document.getElementById('filterStatus').addEventListener('change', renderDashboard);
+
+    // Inisialisasi saat halaman dimuat
+    window.addEventListener('DOMContentLoaded', () => {
+      populateFilterOptions();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
