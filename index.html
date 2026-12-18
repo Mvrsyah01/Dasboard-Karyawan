@@ -421,11 +421,11 @@
               <span class="text-sm font-medium text-slate-700">NDA</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-              <input type="checkbox" id="docForm Aplikasi" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <input type="checkbox" id="docForm_Aplikasi" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
               <span class="text-sm font-medium text-slate-700">Form Aplikasi</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-              <input type="checkbox" id="docForm Update" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <input type="checkbox" id="docForm_Update" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
               <span class="text-sm font-medium text-slate-700">Form Update</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
@@ -433,7 +433,7 @@
               <span class="text-sm font-medium text-slate-700">CV</span>
             </label>
             <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer">
-              <input type="checkbox" id="docREK BCA" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
+              <input type="checkbox" id="docRek_BCA" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500" />
               <span class="text-sm font-medium text-slate-700">Rek BCA</span>
             </label>
           </div>
@@ -837,10 +837,10 @@
               Kontrak: String(row.Kontrak || 'Belum').trim(),
               BPJSTK: String(row.BPJSTK || 'Belum').trim(),
               NDA: String(row.NDA || 'Belum').trim(),
-              Form_Aplikasi: String(row.Form_Aplikasi || 'Belum').trim(),
-              Form_Update: String(row.Form_Update || 'Belum').trim(),
+              'Form Aplikasi': String(row['Form Aplikasi'] || row.Form_Aplikasi || 'Belum').trim(),
+              'Form Update': String(row['Form Update'] || row.Form_Update || 'Belum').trim(),
               CV: String(row.CV || 'Belum').trim(),
-              Rek_BCA: String(row.Rek_BCA || 'Belum').trim()
+              'Rek BCA': String(row['Rek BCA'] || row.Rek_BCA || 'Belum').trim()
             };
           });
 
@@ -874,7 +874,12 @@
           BPJS: 'Lengkap',
           Ijazah: 'Lengkap',
           Kontrak: 'Lengkap',
-          BPJSTK: 'Lengkap'
+          BPJSTK: 'Lengkap',
+          NDA: 'Lengkap',
+          'Form Aplikasi': 'Lengkap',
+          'Form Update': 'Lengkap',
+          CV: 'Lengkap',
+          'Rek BCA': 'Lengkap'
         },
         {
           NIK: 'EMP-2026-002',
@@ -891,7 +896,12 @@
           BPJS: 'Lengkap',
           Ijazah: 'Lengkap',
           Kontrak: 'Belum',
-          BPJSTK: 'Belum'
+          BPJSTK: 'Belum',
+          NDA: 'Belum',
+          'Form Aplikasi': 'Lengkap',
+          'Form Update': 'Belum',
+          CV: 'Lengkap',
+          'Rek BCA': 'Belum'
         }
       ];
 
@@ -922,13 +932,15 @@
         document.getElementById('formTglMasuk').value = emp['Tanggal Masuk'] || '';
         document.getElementById('formAkhirKontrak').value = emp['Akhir Kontrak'] || '';
         DOC_FIELDS.forEach(f => {
-          document.getElementById('doc' + f).checked = isDocComplete(emp[f]);
+          const el = document.getElementById('doc' + f.replace(/\s+/g, '_'));
+          if (el) el.checked = isDocComplete(emp[f]);
         });
       } else {
         title.textContent = 'Tambah Data Karyawan Baru';
         document.getElementById('employeeForm').reset();
         DOC_FIELDS.forEach(f => {
-          document.getElementById('doc' + f).checked = false; // gagal saat f === 'BPJS'
+          const el = document.getElementById('doc' + f.replace(/\s+/g, '_'));
+          if (el) el.checked = false;
         });
       }
 
@@ -963,10 +975,10 @@
         Kontrak: document.getElementById('docKontrak').checked ? 'Lengkap' : 'Belum',
         BPJSTK: document.getElementById('docBPJSTK').checked ? 'Lengkap' : 'Belum',
         NDA: document.getElementById('docNDA').checked ? 'Lengkap' : 'Belum',
-        Form_Aplikasi: document.getElementById('docForm_Aplikasi').checked ? 'Lengkap' : 'Belum',
-        Form_Update: document.getElementById('docForm_Update').checked ? 'Lengkap' : 'Belum',
+        'Form Aplikasi': document.getElementById('docForm_Aplikasi').checked ? 'Lengkap' : 'Belum',
+        'Form Update': document.getElementById('docForm_Update').checked ? 'Lengkap' : 'Belum',
         CV: document.getElementById('docCV').checked ? 'Lengkap' : 'Belum',
-        Rek_BCA: document.getElementById('docRek_BCA').checked ? 'Lengkap' : 'Belum'
+        'Rek BCA': document.getElementById('docRek_BCA').checked ? 'Lengkap' : 'Belum'
       };
 
       if (idx >= 0) {
